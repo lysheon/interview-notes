@@ -122,11 +122,15 @@ flowchart LR
 ## 🛠️ 站长管理与数据维护
 
 > [!TIP]
-> 点击页面右上角「**站长管理**」可随时在「访客浏览」与「站长管理」视角之间切换，无需后端服务即可持续维护题库数据。
+> 支持两种增量更新方式：往仓库 [`notes/`](./notes/) 目录提交 `.md` 或语雀 `.lakebook` 文件（Actions 自动构建上线），或在网页右上角「**站长管理**」中在线录入与导出。
 
-- **增删改与写解析**：在线收录新面经、编辑/删除已有面经记录、为高频题补充参考解析。
-- **导入与导出**：支持导入 JSON 或 Markdown (`.md`) 增量更新题库，支持一键**导出全站 JSON 数据**备份，以及按单场/精选模块/Top 100 导出 Markdown。
-- **访问统计**：内置本地访问统计，部署至公网域名（如 GitHub Pages）后支持启用不蒜子或自定义统计 API。
+- **方式一：往 `notes/` 目录提交（推荐，全自动构建上线）**
+  - 直接在 GitHub 网页或本地将新的 Markdown 面经（按 `# 公司 岗位 日期` + 问题列表编写）或语雀导出的 `.lakebook` 放入 `notes/` 目录；
+  - 提交到 `main` 分支后，GitHub Actions 会自动运行脚本完成去重与**技术栈自动分类打标**，生成最新 `data/updates.json` 并重新部署 GitHub Pages，所有访客立即可见。
+- **方式二：网页端「站长管理」**
+  - 在线收录新面经、编辑/删除已有记录、为高频题补充参考解析；
+  - 支持导入 **JSON / Markdown (`.md`) / 语雀 (`.lakebook`)** 增量预览，支持一键导出单场/精选模块/Top 100 Markdown 与全站 JSON 数据备份；
+  - 内置本地访问统计，部署至公网域名后支持启用不蒜子或自定义统计 API。
 
 ---
 
@@ -134,12 +138,16 @@ flowchart LR
 
 ```text
 interview-notes/
-├── index.html   # 单文件前端应用（内嵌题库 JSON 数据集与完整交互逻辑）
-├── assets/      # README 页面截图与说明资源
-└── README.md    # 项目文档
+├── index.html                  # 单文件前端应用（内置基础库并自动合并 data/updates.json）
+├── notes/                      # 增量面经源文件目录（支持 .md 与语雀 .lakebook）
+├── data/updates.json           # 自动构建生成的轻量增量数据包
+├── scripts/build_updates.py    # 增量解析、去重与关键词自动分类打标脚本
+├── .github/workflows/pages.yml # 自动构建与 GitHub Pages 发布工作流
+├── assets/                     # README 页面截图与说明资源
+└── README.md                   # 项目文档
 ```
 
-- **技术栈**：HTML5 + Vanilla JavaScript + Tailwind CSS (CDN) + Lucide Icons
-- **数据存储**：初始全量数据内嵌于 `index.html`（`#embedded-dataset` 与 `#curated-freq-dataset`），站长模式下的本地新增/编辑保存在浏览器 `localStorage` 中
-- **本地运行**：无需 Node.js 或构建工具，直接双击 `index.html` 在浏览器中打开即可使用
-- **线上托管**：通过 GitHub Pages 从 `main` 分支 `/` 根目录自动构建发布
+- **技术栈**：HTML5 + Vanilla JavaScript + Tailwind CSS (CDN) + Lucide Icons + Python 3（构建脚本）
+- **数据存储**：基础题库内嵌于 `index.html`，增量数据存放于 `data/updates.json` 并由前端启动时自动合并，站长模式下的本地临时修改保存在浏览器 `localStorage` 中
+- **本地运行**：直接双击 `index.html` 可离线浏览基础题库；通过静态服务器（如 `python3 -m http.server`）打开可一并加载 `data/updates.json`
+- **线上托管**：通过 GitHub Actions 自动构建 `data/updates.json` 并部署至 GitHub Pages

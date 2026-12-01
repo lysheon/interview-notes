@@ -118,13 +118,13 @@
           <kbd class="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono-num font-semibold text-slate-400 bg-white border border-slate-200 rounded">⌘K</kbd>
         </button>
 
-        <input id="input-import-json" type="file" accept=".json,.md,application/json,text/markdown" class="hidden" />
+        <input id="input-import-json" type="file" accept=".json,.md,.lakebook,application/json,text/markdown,application/octet-stream" class="hidden" />
         <button id="btn-toggle-curator" type="button" title="切换访客浏览与站长管理视角" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
           <span id="curator-toggle-label">站长管理</span>
         </button>
         <div id="curator-toolbar" class="hidden items-center gap-1.5">
-          <button id="btn-import" type="button" title="导入面经 JSON 或 Markdown (.md) 增量更新" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-full hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap">
+          <button id="btn-import" type="button" title="导入面经 JSON、Markdown (.md) 或语雀 (.lakebook) 增量更新" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-full hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
             <span class="hidden sm:inline">导入</span>
           </button>
@@ -679,6 +679,7 @@
   <script>
     (function () {
       const DATA_KEY = 'interview_notes_public_bundle_v5';
+      const DELETED_KEY = 'interview_notes_deleted_ids_v1';
       const STUDY_KEY = 'interview_notes_visitor_study_v2';
       const STATS_KEY = 'interview_notes_visit_stats_v1';
       const FILLER_SET = new Set(['自我介绍', '反问', '反问环节', '项目介绍', '项目拷打', '实习拷打', '八股', '手撕', '常规问题', '问技术']);
@@ -713,26 +714,92 @@
       const TAGS = embeddedRaw.tags;
       const CANONS = embeddedRaw.canons;
 
+      function hydrateCompactLog(l, defaultSource) {
+        if (Array.isArray(l.items)) return l;
+        return {
+          id: l.id,
+          company: l.c,
+          role: l.r,
+          round: l.rd,
+          date: l.d,
+          jobType: l.jt,
+          source: l.src || defaultSource || '研发面经汇总',
+          items: (l.q || []).map(([rawQ, canonIdx, catIdx, tagIds]) => ({
+            question: rawQ,
+            canonical: canonIdx >= 0 ? CANONS[canonIdx] : rawQ,
+            category: CATS[catIdx] || '八股',
+            tags: (tagIds || []).map((i) => TAGS[i]).filter(Boolean),
+            solution: ''
+          }))
+        };
+      }
+
       function hydrateEmbedded(bundle) {
         return {
-          logs: bundle.logs.map((l) => ({
-            id: l.id,
-            company: l.c,
-            role: l.r,
-            round: l.rd,
-            date: l.d,
-            jobType: l.jt,
-            source: '研发面经汇总',
-            items: l.q.map(([rawQ, canonIdx, catIdx, tagIds]) => ({
-              question: rawQ,
-              canonical: canonIdx >= 0 ? CANONS[canonIdx] : rawQ,
-              category: CATS[catIdx] || '八股',
-              tags: (tagIds || []).map((i) => TAGS[i]).filter(Boolean),
-              solution: ''
-            }))
-          })),
+          logs: bundle.logs.map((l) => hydrateCompactLog(l, '研发面经汇总')),
           solutions: Object.assign({}, bundle.solutions || {})
         };
+      }
+
+      function loadDeletedIds() {
+        try {
+          const raw = localStorage.getItem(DELETED_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return new Set(arr);
+          }
+        } catch (e) {}
+        return new Set();
+      }
+
+      function saveDeletedIds(set) {
+        try { localStorage.setItem(DELETED_KEY, JSON.stringify(Array.from(set))); } catch (e) {}
+      }
+
+      const deletedLogIds = loadDeletedIds();
+
+      function mergeExternalBundle(ext) {
+        if (!ext || !Array.isArray(ext.logs)) return 0;
+        const existingIds = new Set(publicData.logs.map((l) => l.id));
+        const existingSigs = new Set(publicData.logs.map((l) => `${l.date}|${l.company}|${l.role}`));
+        const additions = [];
+        for (const rawLog of ext.logs) {
+          const log = hydrateCompactLog(rawLog, '增量面经');
+          const sig = `${log.date}|${log.company}|${log.role}`;
+          if (deletedLogIds.has(log.id) || existingIds.has(log.id) || existingSigs.has(sig)) continue;
+          existingIds.add(log.id);
+          existingSigs.add(sig);
+          additions.push(log);
+        }
+        let solChanged = false;
+        if (ext.solutions && typeof ext.solutions === 'object') {
+          for (const [k, v] of Object.entries(ext.solutions)) {
+            if (v && !publicData.solutions[k]) {
+              publicData.solutions[k] = v;
+              solChanged = true;
+            }
+          }
+        }
+        if (additions.length) {
+          publicData.logs = [...additions, ...publicData.logs];
+        }
+        return additions.length || (solChanged ? 1 : 0);
+      }
+
+      function loadExternalUpdates() {
+        if (window.location.protocol === 'file:') return;
+        fetch('./data/updates.json', { cache: 'no-cache' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((ext) => {
+            if (!ext) return;
+            const changed = mergeExternalBundle(ext);
+            if (changed) {
+              rebuildCache();
+              renderCompanyDropdowns();
+              renderActiveView();
+            }
+          })
+          .catch(() => {});
       }
 
       function loadPublicData() {
@@ -853,6 +920,105 @@
         }
       }
 
+      const AI_CHAT_TAIL_RE = /^(?:如果你[需要想要]|要不要我|需要我顺便|我可以(?:单独|再)把).*$/;
+
+      function normalizeCompanyName(rawName) {
+        const s = String(rawName || '').trim();
+        const low = s.toLowerCase();
+        if (/^(字节跳动|字节)/.test(s)) return '字节跳动';
+        if (/^(阿里云|阿里|淘天|钉钉)/.test(s)) return '阿里巴巴';
+        if (/^蚂蚁/.test(s)) return '蚂蚁集团';
+        if (/^(京东科技|京东)/.test(s)) return '京东';
+        if (/^百度/.test(s)) return '百度';
+        if (/^小红书/.test(s)) return '小红书';
+        if (/^美团/.test(s)) return '美团';
+        if (/^腾讯/.test(s)) return '腾讯';
+        if (/^快手/.test(s)) return '快手';
+        if (/^(拼多多|pdd)/i.test(s)) return '拼多多';
+        if (/^作业帮/.test(s)) return '作业帮';
+        if (/^(九坤投资|九坤)/.test(s)) return '九坤投资';
+        if (/^博世/.test(s)) return '博世';
+        if (/^拓竹/.test(s)) return '拓竹';
+        if (/^momenta/i.test(low)) return 'Momenta';
+        if (/^(虾皮|shopee)/i.test(low)) return '虾皮Shopee';
+        return s.slice(0, 20) || '未命名公司';
+      }
+
+      function parseTitleMeta(rawTitle, fallbackDate) {
+        const title = String(rawTitle || '').replace(/\\([\\`*_{}\[\]()#+\-.!])/g, '$1').trim();
+        const dateM = title.match(/(20\d{2}[-./]\d{1,2}[-./]\d{1,2})/);
+        const date = dateM
+          ? dateM[1].replace(/[./]/g, '-').split('-').map((p, i) => (i > 0 ? p.padStart(2, '0') : p)).join('-')
+          : (fallbackDate || new Date().toISOString().slice(0, 10));
+        const rest = dateM ? title.replace(dateM[0], '').replace(/^[\s·\-—:：]+/, '').replace(/[\s·\-—:：]+$/, '').trim() : title;
+        const comp = normalizeCompanyName((rest.split(/[\s·\-—/]+/)[0] || '未命名公司'));
+        let round = '技术面';
+        if (/笔试/.test(title)) round = '笔试';
+        else if (/终面|hr面|\bhr\b/i.test(title)) round = '终面/HR';
+        else if (/三面/.test(title)) round = '三面';
+        else if (/二面/.test(title)) round = '二面';
+        else if (/一面/.test(title)) round = '一面';
+        let jobType = '未标注';
+        if (/实习/.test(title)) jobType = '实习';
+        else if (/社招/.test(title)) jobType = '社招';
+        else if (/校招|秋招|春招|应届/.test(title)) jobType = '校招';
+        return { company: comp, role: rest || title, round, date, jobType };
+      }
+
+      function autoClassifyQuestion(qText) {
+        const q = String(qText || '').toLowerCase();
+        const has = (...kws) => kws.some((k) => q.includes(k));
+        const matchedTags = [];
+        if (has('rag', 'agent', 'llm', 'mcp', 'skill', 'embedding', '向量', '大模型', '幻觉', 'prompt', 'rerank', '重排', '意图', 'chunk', 'langchain', 'spring ai', '记忆', '多智能体', 'ai编程', 'ai工具', 'cline', 'codex', 'sse')) matchedTags.push('AI / Agent');
+        if (has('mysql', 'sql', 'mvcc', 'innodb', 'b+树', 'b加树', '索引', '事务', '隔离级别', 'binlog', 'redo', 'undo', '回表', 'canal', '分库分表', 'for update', '数据表', '落库')) matchedTags.push('MySQL');
+        if (has('redis', 'zset', 'lua', '布隆过滤器', '缓存', '红黑树', '跳表', 'redisson', '主从', '哨兵', 'pubsub')) matchedTags.push('Redis');
+        if (has('java', 'jvm', 'hashmap', 'concurrenthashmap', 'spring', 'bean', 'ioc', 'aop', '注解', '线程池', 'forkjoin', 'synchronized', 'lock', 'volatile', 'cas', 'threadlocal', 'gc', '反射', 'juc', 'arrays')) matchedTags.push('Java 与并发');
+        if (has('golang', 'gmp', 'goroutine', 'channel', 'slice') || /\bgo\b/.test(q)) matchedTags.push('Golang');
+        if (has('tcp', 'udp', 'http', 'https', 'websocket', '进程', '线程', '协程', 'epoll', 'linux', 'docker', 'k8s', 'io', 'c++', 'unordered_map', 'constexpr', '指针', '引用', 'atomic')) matchedTags.push('网络与 OS');
+        if (has('mq', 'rocketmq', 'kafka', 'rabbitmq', '秒杀', '限流', '分布式锁', '幂等', '压测', 'qps', 'tps', '消息堆积', '负载均衡', '准入', '批处理', '断点恢复', '对账', '责任链', '优惠券', '状态机', '熔断', '多实例', '集群')) matchedTags.push('系统设计与 MQ');
+        if (has('手撕', '手写', '算法', '笔试', '排序', 'lru', '敏感词', '双指针', '复杂度', '弹幕', '代码题')) matchedTags.push('算法手撕');
+        if (!matchedTags.length) matchedTags.push('项目与综合');
+
+        let category = '八股';
+        if (matchedTags.includes('算法手撕')) category = '算法';
+        else if (matchedTags.includes('AI / Agent') && !has('秒杀', 'rocketmq', 'kafka', 'mysql', 'spring')) category = 'AI/Agent';
+        else if (has('设计', '秒杀', '高并发', '架构', '限流', '排查', '压测', '负载', '堆积', '宕机', '断点', '对账', '分库', '主从')) category = '系统设计';
+        else if (matchedTags.includes('项目与综合') || has('自我介绍', '反问', '实习', '项目背景', '为什么', '收获', '亮点', '难点', '规划')) category = '项目/综合';
+
+        const canonRules = [
+          ['手撕 LRU 缓存机制', has('lru')],
+          ['Redis 缓存穿透 / 击穿 / 雪崩', has('穿透', '击穿', '雪崩', '布隆过滤器', '空值缓存')],
+          ['Redis 与 MySQL 缓存一致性（含延迟双删）', has('缓存一致性', '延迟双删', '异步更新缓存') || (has('redis') && has('mysql', 'db', '数据库') && has('一致'))],
+          ['Redis 分布式锁与 Redisson 看门狗', has('分布式锁', 'redisson')],
+          ['Redis 持久化机制 (RDB 与 AOF)', has('rdb', 'aof', '持久化')],
+          ['Redis 常用数据结构与 ZSet 跳表底层', has('zset', '跳表') || (has('redis') && has('数据结构', 'hash结构'))],
+          ['Redis 集群架构（主从 / 哨兵 / Cluster）', has('redis') && has('主从', '哨兵', '集群', 'cluster')],
+          ['MySQL 索引底层原理与 B+ 树优势', has('b+树', 'b加树', '回表', '聚簇索引') || (has('索引') && has('原理', '底层', '哪些'))],
+          ['MySQL MVCC 原理与事务隔离级别', has('mvcc', '隔离级别', '幻读', '隔离性')],
+          ['MySQL 慢 SQL 排查与索引失效场景', has('慢sql', '索引失效')],
+          ['MySQL 三大日志 (redo log / undo log / binlog)', has('binlog', 'redo log', 'undo log')],
+          ['Java HashMap / ConcurrentHashMap 底层与扩容', has('hashmap', 'concurrenthashmap')],
+          ['Java 线程池核心参数与工作流程', has('线程池', 'forkjoinpool')],
+          ['CAS 原理、ABA 问题与 volatile', has('volatile') || (has('cas') && !has('go'))],
+          ['JVM 内存模型、垃圾回收 (GC) 与 OOM 排查', has('jvm', 'full gc', 'oom', '垃圾回收')],
+          ['Spring IOC / AOP、Bean 生命周期与循环依赖', has('ioc', 'aop', 'bean', 'spring boot', 'spring容器', '切面')],
+          ['Spring 事务 (@Transactional) 失效与传播机制', has('transactional') || (has('spring') && has('事务'))],
+          ['HTTP / HTTPS 原理与版本演进 (1.1/2/3)', has('https', 'sse', 'websocket')],
+          ['进程、线程与协程的区别', has('进程', '线程', '协程') && has('区别', '通信')],
+          ['消息队列 (Kafka / RocketMQ / RabbitMQ) 可靠性与积压', has('rocketmq', 'kafka', 'mq') && has('重发', '重投', '堆积', '消费者', '队列', '幂等', '原理', '机制', '用法')],
+          ['秒杀系统防超卖与高并发架构设计', has('秒杀', '预扣库存', '库存补偿', '超卖')],
+          ['RAG 检索流程、文档分块与 Rerank 优化', has('rag', '向量检索', 'chunk', 'rerank', '双路召回', '多路检索')],
+          ['MCP、Skill 与 Function Calling 对比与实践', has('mcp', 'function calling') || (has('skill') && has('ai', 'agent', '开发'))],
+          ['AI Agent 架构 (ReAct / Plan) 与上下文记忆管理', has('多agent', '多智能体', '对话记忆', '记忆压缩', 'agent')],
+          ['Go 语言 GMP 调度模型与 Channel / Slice', has('gmp', 'channel', 'slice')],
+          ['C++ 智能指针、多态与虚函数原理', has('c++') && has('指针', 'constexpr', 'unordered_map')],
+          ['线上 CPU 飙高 / 接口超时排查思路', has('线上问题', '排查', '瓶颈') && has('线程', '死锁', 'cpu', '超时')]
+        ];
+        const hit = canonRules.find(([, cond]) => cond);
+        const canonical = hit && CANONS.includes(hit[0]) ? hit[0] : qText;
+        return { question: qText, canonical, category, tags: matchedTags, solution: '' };
+      }
+
       function parseMarkdownLogs(mdText) {
         const lines = String(mdText || '').split(/\r?\n/);
         const sections = [];
@@ -862,32 +1028,70 @@
           const h1 = line.match(/^#\s+(.+)$/);
           if (h1) {
             if (cur && cur.items.length) sections.push(cur);
-            const title = h1[1].replace(/\\([\\`*_{}\[\]()#+\-.!])/g, '$1').trim();
-            const dateM = title.match(/(20\d{2}[-./]\d{1,2}[-./]\d{1,2})/);
-            const date = dateM ? dateM[1].replace(/[./]/g, '-').split('-').map((p, i) => i > 0 ? p.padStart(2, '0') : p).join('-') : new Date().toISOString().slice(0, 10);
-            const rest = dateM ? title.replace(dateM[0], '').replace(/^[\s·\-—:：]+/, '').trim() : title;
-            const comp = (rest.split(/[\s·\-—/]+/)[0] || '未命名公司').slice(0, 20);
-            let round = '技术面';
-            if (/笔试/.test(title)) round = '笔试';
-            else if (/终面|hr面|hr/i.test(title)) round = '终面/HR';
-            else if (/三面/.test(title)) round = '三面';
-            else if (/二面/.test(title)) round = '二面';
-            else if (/一面/.test(title)) round = '一面';
-            let jobType = '未标注';
-            if (/实习/.test(title)) jobType = '实习';
-            else if (/社招/.test(title)) jobType = '社招';
-            else if (/校招|秋招|春招|应届/.test(title)) jobType = '校招';
-            cur = { id: 'log-md-' + Date.now() + '-' + sections.length, company: comp, role: rest || title, round, date, jobType, source: 'Markdown 增量导入', items: [] };
+            const meta = parseTitleMeta(h1[1]);
+            cur = Object.assign({ id: 'log-md-' + Date.now() + '-' + sections.length, source: 'Markdown 增量导入', items: [] }, meta);
           } else if (cur && line) {
             const qm = line.match(/^(?:[-*+]|\d+[.)、])\s+(.+)$/);
-            const qText = (qm ? qm[1] : (line.startsWith('##') || line.startsWith('>') ? '' : line)).replace(/\\([\\`*_{}\[\]()#+\-.!])/g, '$1').trim();
-            if (qText && qText.length >= 2) {
-              cur.items.push({ question: qText, canonical: qText, category: '八股', tags: ['项目与综合'], solution: '' });
+            const qText = (qm ? qm[1] : (line.startsWith('##') || line.startsWith('>') || line.startsWith('---') ? '' : line)).replace(/\\([\\`*_{}\[\]()#+\-.!])/g, '$1').trim();
+            if (qText && qText.length >= 2 && !AI_CHAT_TAIL_RE.test(qText)) {
+              cur.items.push(autoClassifyQuestion(qText));
             }
           }
         }
         if (cur && cur.items.length) sections.push(cur);
         return sections;
+      }
+
+      function parseLakebookLogs(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const decoder = new TextDecoder('utf-8');
+        const parser = new DOMParser();
+        const logs = [];
+        let offset = 0;
+        while (offset + 512 <= bytes.length) {
+          const header = bytes.subarray(offset, offset + 512);
+          if (header.every((b) => b === 0)) break;
+          const name = decoder.decode(header.subarray(0, 100)).replace(/\0.*$/, '');
+          const sizeOct = decoder.decode(header.subarray(124, 136)).replace(/\0.*$/, '').trim();
+          const size = parseInt(sizeOct, 8) || 0;
+          const typeFlag = header[156];
+          offset += 512;
+          if ((typeFlag === 0 || typeFlag === 48) && size > 0 && name.endsWith('.json') && !name.endsWith('$meta.json')) {
+            try {
+              const rawJson = decoder.decode(bytes.subarray(offset, offset + size));
+              const parsed = JSON.parse(rawJson);
+              const doc = parsed.doc || parsed;
+              const title = String(doc.title || '').trim();
+              const body = String(doc.body || '');
+              if (title && body.trim()) {
+                const fallbackDate = doc.created_at ? new Date(doc.created_at).toISOString().slice(0, 10) : '';
+                const meta = parseTitleMeta(title, fallbackDate);
+                const htmlDoc = parser.parseFromString(body, 'text/html');
+                const nodes = Array.from(htmlDoc.querySelectorAll('li, p'));
+                const items = [];
+                for (const el of nodes) {
+                  if (el.tagName === 'P' && el.closest('li')) continue;
+                  const text = String(el.textContent || '').replace(/\s+/g, ' ').replace(/^\d+[.)、]\s*/, '').trim();
+                  if (!text || text.length < 2 || AI_CHAT_TAIL_RE.test(text)) continue;
+                  const nestedUl = el.closest('ul[ne-level]');
+                  if (nestedUl && items.length) {
+                    const prev = items[items.length - 1];
+                    const cleanSub = text.replace(/[；;]+$/, '');
+                    prev.question = prev.question.replace(/[：:\s]+$/, '') + (prev.question.includes('：') ? '；' : '：') + cleanSub;
+                    prev.canonical = autoClassifyQuestion(prev.question).canonical;
+                  } else {
+                    items.push(autoClassifyQuestion(text));
+                  }
+                }
+                if (items.length) {
+                  logs.push(Object.assign({ id: 'log-lake-' + Date.now() + '-' + logs.length, source: '语雀 Lakebook 导入', items }, meta));
+                }
+              }
+            } catch (e) {}
+          }
+          offset += Math.ceil(size / 512) * 512;
+        }
+        return logs;
       }
 
 
@@ -3512,33 +3716,46 @@
         downloadTextFile(`interview-notes-site-data-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(publicData), 'application/json');
         showToast('已导出全站面经 JSON 数据');
       });
+      function mergeIncrementalLogs(parsedLogs, sourceLabel) {
+        if (!parsedLogs.length) {
+          showToast(`未从 ${sourceLabel} 中识别到有效面经场次`, 'error');
+          return;
+        }
+        const existingSig = new Set(publicData.logs.map((l) => `${l.date}|${l.company}|${l.role}`));
+        const added = parsedLogs.filter((l) => !existingSig.has(`${l.date}|${l.company}|${l.role}`));
+        if (!added.length) {
+          showToast(`检测到 ${parsedLogs.length} 场面经均已收录，无需重复导入`);
+          return;
+        }
+        publicData.logs = [...added, ...publicData.logs];
+        savePublicData();
+        rebuildCache();
+        renderCompanyDropdowns();
+        renderActiveView();
+        showToast(`已从 ${sourceLabel} 增量导入 ${added.length} 场新面经`);
+      }
+
       const importInput = document.getElementById('input-import-json');
       document.getElementById('btn-import').addEventListener('click', () => { importInput.value = ''; importInput.click(); });
       importInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const isMd = /\.md$/i.test(file.name);
+        const isLakebook = /\.lakebook$/i.test(file.name);
         const reader = new FileReader();
         reader.onload = () => {
+          if (isLakebook) {
+            try {
+              const parsedLogs = parseLakebookLogs(reader.result);
+              mergeIncrementalLogs(parsedLogs, 'Lakebook');
+            } catch (err) {
+              showToast('解析 .lakebook 失败，请检查文件', 'error');
+            }
+            return;
+          }
           const rawStr = String(reader.result || '');
           if (isMd) {
-            const parsedLogs = parseMarkdownLogs(rawStr);
-            if (!parsedLogs.length) {
-              showToast('未从 Markdown 中识别到 H1 (# 标题) 面经场次', 'error');
-              return;
-            }
-            const existingSig = new Set(publicData.logs.map((l) => `${l.date}|${l.company}|${l.role}`));
-            const added = parsedLogs.filter((l) => !existingSig.has(`${l.date}|${l.company}|${l.role}`));
-            if (!added.length) {
-              showToast(`检测到 ${parsedLogs.length} 场面经均已收录，无需重复导入`);
-              return;
-            }
-            publicData.logs = [...added, ...publicData.logs];
-            savePublicData();
-            rebuildCache();
-            renderCompanyDropdowns();
-            renderActiveView();
-            showToast(`已从 Markdown 增量导入 ${added.length} 场新面经`);
+            mergeIncrementalLogs(parseMarkdownLogs(rawStr), 'Markdown');
             return;
           }
           try {
@@ -3559,7 +3776,8 @@
             showToast('解析 JSON 失败，请检查文件', 'error');
           }
         };
-        reader.readAsText(file);
+        if (isLakebook) reader.readAsArrayBuffer(file);
+        else reader.readAsText(file);
       });
 
       document.getElementById('btn-export-freq-md').addEventListener('click', exportFreqMarkdown);
@@ -3568,6 +3786,8 @@
       document.getElementById('btn-confirm-delete').addEventListener('click', () => {
         if (!ui.pendingDeleteLogId) return;
         const targetId = ui.pendingDeleteLogId;
+        deletedLogIds.add(targetId);
+        saveDeletedIds(deletedLogIds);
         publicData.logs = publicData.logs.filter((l) => l.id !== targetId);
         if (ui.selectedLogId === targetId) ui.selectedLogId = null;
         savePublicData();
@@ -3585,6 +3805,7 @@
       applyUrlHash();
       renderActiveView();
       initPublicVisitCounter();
+      loadExternalUpdates();
     })();
   </script>
 </body>
