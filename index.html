@@ -214,7 +214,7 @@
         </button>
 
         <input id="input-import-json" type="file" accept=".json,.md,.lakebook,application/json,text/markdown,application/octet-stream" class="hidden" />
-        <button id="btn-toggle-curator" type="button" title="切换访客浏览与站长管理视角" aria-label="切换站长管理模式" class="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full border transition-colors whitespace-nowrap">
+        <button id="btn-toggle-curator" type="button" title="切换访客浏览与站长管理视角" aria-label="切换站长管理模式" class="hidden inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full border transition-colors whitespace-nowrap">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
           <span id="curator-toggle-label" class="hidden sm:inline">站长管理</span>
         </button>
@@ -1882,7 +1882,7 @@
           toolbar.classList.add('flex');
           banner.classList.remove('hidden');
         } else {
-          toggleBtn.className = 'inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap';
+          toggleBtn.className = 'hidden inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium rounded-full border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap';
           label.textContent = '站长管理';
           toolbar.classList.add('hidden');
           toolbar.classList.remove('flex');
