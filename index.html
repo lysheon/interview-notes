@@ -283,7 +283,6 @@
                   <span>高频精选榜</span>
                 </button>
               </div>
-              <div id="home-stats-strip" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-2 text-xs text-slate-400"></div>
             </div>
 
             <div class="md:col-span-6 min-w-0 relative">
@@ -1881,11 +1880,8 @@
 
         const heroCntEl = document.getElementById('home-hero-log-count');
         if (heroCntEl) heroCntEl.textContent = String(publicData.logs.length);
-        document.getElementById('home-stats-strip').innerHTML = `
-          <span>累计访问 <strong class="font-mono-num text-slate-800">${(remoteStats.pv ?? visitStats.pv).toLocaleString()}</strong> 次</span>
-          <span class="text-slate-300">·</span>
-          <span>支持 <kbd class="font-mono-num text-[11px] text-slate-500">⌘K</kbd> 检索</span>
-        `;
+        const statsStripEl = document.getElementById('home-stats-strip');
+        if (statsStripEl) statsStripEl.innerHTML = '';
 
         const heroTableEl = document.getElementById('home-hero-table');
         const maxTop = topHot[0] ? topHot[0].freq : 1;
