@@ -1,0 +1,12 @@
+{
+  "name": "interview-notes-counter",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "interview-notes-stats",
+      "database_id": "64f01dee-8a66-427a-b8fd-ce46bec87a13"
+    }
+  ]
+}
