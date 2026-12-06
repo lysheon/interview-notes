@@ -926,6 +926,7 @@
       function saveVisitorStudy() {
         try { localStorage.setItem(STUDY_KEY, JSON.stringify(visitorStudy)); } catch (e) {}
       }
+      const DEFAULT_STATS_API = 'https://interview-notes-counter.746894206.workers.dev/';
       function loadVisitStats() {
         try {
           const raw = localStorage.getItem(STATS_KEY);
@@ -936,12 +937,12 @@
               parsed.uvDays = Array.isArray(parsed.uvDays) ? parsed.uvDays : [];
               parsed.logViews = parsed.logViews || {};
               parsed.useBusuanzi = parsed.useBusuanzi !== false;
-              parsed.customApi = parsed.customApi || '';
+              parsed.customApi = parsed.customApi || DEFAULT_STATS_API;
               return parsed;
             }
           }
         } catch (e) {}
-        return { pv: 0, uvDays: [], logViews: {}, useBusuanzi: true, customApi: '' };
+        return { pv: 0, uvDays: [], logViews: {}, useBusuanzi: true, customApi: DEFAULT_STATS_API };
       }
 
       function saveVisitStats() {
@@ -986,6 +987,7 @@
               if (data && (typeof data.pv === 'number' || typeof data.uv === 'number')) {
                 remoteStats = { pv: data.pv ?? null, uv: data.uv ?? null, mode: 'api' };
                 renderVisitStatsBar();
+                if (ui.activeTab === 'home') renderHome();
               }
             })
             .catch(() => {});
