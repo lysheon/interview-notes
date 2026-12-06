@@ -1880,8 +1880,6 @@
 
         const heroCntEl = document.getElementById('home-hero-log-count');
         if (heroCntEl) heroCntEl.textContent = String(publicData.logs.length);
-        const statsStripEl = document.getElementById('home-stats-strip');
-        if (statsStripEl) statsStripEl.innerHTML = '';
 
         const heroTableEl = document.getElementById('home-hero-table');
         const maxTop = topHot[0] ? topHot[0].freq : 1;

@@ -142,12 +142,16 @@ interview-notes/
 ├── notes/                      # 增量面经源文件目录（支持 .md 与语雀 .lakebook）
 ├── data/updates.json           # 自动构建生成的轻量增量数据包
 ├── scripts/build_updates.py    # 增量解析、去重与关键词自动分类打标脚本
+├── worker/                     # Cloudflare Worker + D1 全网访问计数接口
+│   ├── src/index.js            # 边缘计数逻辑（PV 累加 + IP 哈希 UV 去重）
+│   └── wrangler.jsonc          # Worker 与 D1 绑定配置
 ├── .github/workflows/pages.yml # 自动构建与 GitHub Pages 发布工作流
+├── .gitignore                  # Git 忽略规则（macOS / Python / Wrangler / IDE）
 ├── assets/                     # README 页面截图与说明资源
 └── README.md                   # 项目文档
 ```
 
-- **技术栈**：HTML5 + Vanilla JavaScript + Tailwind CSS (CDN) + Lucide Icons + Python 3（构建脚本）
+- **技术栈**：HTML5 + Vanilla JavaScript + Tailwind CSS (CDN) + Lucide Icons + Python 3（构建脚本）+ Cloudflare Workers & D1（访问统计）
 - **数据存储**：基础题库内嵌于 `index.html`，增量数据存放于 `data/updates.json` 并由前端启动时自动合并，站长模式下的本地临时修改保存在浏览器 `localStorage` 中
 - **本地运行**：直接双击 `index.html` 可离线浏览基础题库；通过静态服务器（如 `python3 -m http.server`）打开可一并加载 `data/updates.json`
 - **线上托管**：通过 GitHub Actions 自动构建 `data/updates.json` 并部署至 GitHub Pages

@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node / Cloudflare Wrangler
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+*.log
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp & Backup
+*.tmp
+*.bak
