@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/updates.json from Markdown (.md) and Yuque (.lakebook) files in notes/."""
+"""Build data/updates.json and embed incremental logs into index.html from notes/."""
 
 from __future__ import annotations
 
@@ -375,11 +375,22 @@ def main() -> None:
         "logs": collected,
         "solutions": {},
     }
-    OUTPUT_JSON.write_text(
-        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-        encoding="utf-8",
-    )
+    payload_str = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    OUTPUT_JSON.write_text(payload_str, encoding="utf-8")
     print(f"Wrote {len(collected)} external logs to {OUTPUT_JSON.relative_to(ROOT)}")
+
+    safe_embedded = payload_str.replace("</", "<\\/")
+    html = INDEX_HTML.read_text(encoding="utf-8")
+    tag_re = re.compile(
+        r'(<script id="embedded-updates" type="application/json">)(.*?)(</script>)',
+        re.S,
+    )
+    if tag_re.search(html):
+        new_html = tag_re.sub(lambda m: m.group(1) + safe_embedded + m.group(3), html, count=1)
+        INDEX_HTML.write_text(new_html, encoding="utf-8")
+        print(f"Embedded {len(collected)} external logs into {INDEX_HTML.relative_to(ROOT)}")
+    else:
+        raise RuntimeError("Could not find #embedded-updates placeholder in index.html")
 
 
 if __name__ == "__main__":
