@@ -193,7 +193,7 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 w-full">
+  <main class="flex-1 w-full min-w-0">
 
     <!-- VIEW 0: HOME -->
     <section id="view-home" class="animate-fade-up">
@@ -201,7 +201,7 @@
         <div class="hero-dot-grid absolute inset-0 pointer-events-none"></div>
         <div class="relative max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-12 sm:pt-16 sm:pb-16">
           <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-center">
-            <div class="md:col-span-6 space-y-5">
+            <div class="md:col-span-6 min-w-0 space-y-5">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-slate-200/80 shadow-sm text-[11px] font-medium text-slate-600">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span>持续收录更新 · 免费开放浏览</span>
@@ -224,7 +224,7 @@
               <div id="home-stats-strip" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-2 text-xs text-slate-400"></div>
             </div>
 
-            <div class="md:col-span-6 relative">
+            <div class="md:col-span-6 min-w-0 relative">
               <div class="absolute -inset-4 bg-gradient-to-tr from-sky-200/35 via-transparent to-emerald-200/35 blur-2xl rounded-3xl pointer-events-none"></div>
               <div class="relative hero-window rounded-2xl overflow-hidden">
                 <div class="px-4 py-3 border-b border-slate-100/90 bg-slate-50/50 flex items-center justify-between gap-2">
@@ -264,11 +264,11 @@
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-3 shadow-sm">
-          <div class="flex flex-col md:flex-row md:items-center gap-2.5">
-            <div class="relative flex-1">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-3 shadow-sm min-w-0 max-w-full">
+          <div class="flex flex-col md:flex-row md:items-center gap-2.5 min-w-0">
+            <div class="relative flex-1 min-w-0">
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="logs-search" type="text" placeholder="支持多词空格组合搜索，如：字节 二面 redis、美团 实习..." class="input-clean w-full h-[34px] pl-9 pr-8 text-xs sm:text-[13px] bg-slate-50/90 border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400" />
+              <input id="logs-search" type="text" placeholder="搜索公司、轮次、考点（支持多词）..." class="input-clean w-full h-[34px] pl-9 pr-8 text-xs sm:text-[13px] bg-slate-50/90 border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400" />
               <button id="btn-clear-logs-search" type="button" aria-label="清空搜索" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/75 transition-colors">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
               </button>
@@ -328,9 +328,9 @@
           <span class="text-xs text-slate-400">按技术栈归类</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <div class="relative flex-1 sm:flex-initial">
+          <div class="relative flex-1 sm:flex-initial min-w-0">
             <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="topics-search" type="text" placeholder="搜索考点或公司（支持多词）..." class="input-clean w-full sm:w-60 h-[34px] pl-8 pr-7 text-xs sm:text-[13px] bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400" />
+            <input id="topics-search" type="text" placeholder="搜索考点或公司..." class="input-clean w-full sm:w-60 h-[34px] pl-8 pr-7 text-xs sm:text-[13px] bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400" />
             <button id="btn-clear-topics-search" type="button" aria-label="清空搜索" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/75 transition-colors">
               <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
@@ -344,7 +344,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 overflow-hidden lg:sticky lg:top-20">
+        <div class="lg:col-span-4 min-w-0 bg-white rounded-2xl border border-slate-200/90 overflow-hidden lg:sticky lg:top-20">
           <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
             <span class="text-xs font-semibold text-slate-700">技术专题目录</span>
             <span id="topics-total-tags" class="font-mono-num text-[11px] text-slate-400">0 个专题</span>
@@ -352,7 +352,7 @@
           <div id="topics-sidebar-list" class="p-2.5 flex flex-wrap gap-1.5 lg:p-0 lg:block lg:divide-y lg:divide-slate-100 lg:max-h-[600px] lg:overflow-y-auto scrollbar-thin"></div>
         </div>
 
-        <div class="lg:col-span-8 space-y-3">
+        <div class="lg:col-span-8 min-w-0 space-y-3">
           <div id="topics-active-header" class="bg-white rounded-2xl border border-slate-200/90 p-4 flex flex-wrap items-center justify-between gap-3"></div>
           <div id="topics-question-list" class="card-surface rounded-2xl divide-y divide-slate-100/90 overflow-hidden"></div>
           <div id="topics-load-more-wrap" class="hidden text-center pt-1">
@@ -382,12 +382,12 @@
       </div>
 
       <!-- SUB-VIEW 3A: CURATED MODULES (<= 20 per module) -->
-      <div id="freq-curated-pane" class="space-y-4">
+      <div id="freq-curated-pane" class="space-y-4 min-w-0">
         <!-- 4 Pillars + Quick Controls -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-3 shadow-sm">
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div id="curated-pillar-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-3 shadow-sm min-w-0 max-w-full">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 min-w-0">
+            <div id="curated-pillar-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 max-w-full"></div>
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto min-w-0">
               <div class="relative flex-1 sm:flex-initial">
                 <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <input id="curated-search" type="text" placeholder="在精选高频中搜索..." class="input-clean w-full sm:w-52 h-[34px] pl-8 pr-7 text-xs sm:text-[13px] bg-slate-50/90 border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400" />
@@ -417,12 +417,12 @@
       </div>
 
       <!-- SUB-VIEW 3B: ALL-SITE AUTO-AGGREGATED COUNTER -->
-      <div id="freq-all-pane" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-3 shadow-sm">
-          <div class="flex flex-col md:flex-row md:items-center gap-2.5">
-            <div class="relative flex-1">
+      <div id="freq-all-pane" class="hidden space-y-4 min-w-0">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 space-y-3 shadow-sm min-w-0 max-w-full">
+          <div class="flex flex-col md:flex-row md:items-center gap-2.5 min-w-0">
+            <div class="relative flex-1 min-w-0">
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <input id="freq-search" type="text" placeholder="搜索全站高频考点、知识点或公司（支持多词空格组合）..." class="input-clean w-full h-[34px] pl-9 pr-8 text-xs sm:text-[13px] bg-slate-50/90 border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400" />
+              <input id="freq-search" type="text" placeholder="搜索全站高频考点或公司（支持多词）..." class="input-clean w-full h-[34px] pl-9 pr-8 text-xs sm:text-[13px] bg-slate-50/90 border border-slate-200/90 rounded-xl text-slate-800 placeholder:text-slate-400" />
               <button id="btn-clear-freq-search" type="button" aria-label="清空搜索" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-200/75 transition-colors">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
               </button>
@@ -487,7 +487,7 @@
 
   </main>
 
-  <footer class="border-t border-slate-100 bg-slate-50/50 py-5 mt-8">
+  <footer class="border-t border-slate-100 bg-slate-50/50 py-5 pb-16 sm:pb-5 mt-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
       <div class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
         <span>面经 Notes · 开发面经与高频题库</span>
@@ -504,7 +504,7 @@
   </footer>
 
   <!-- Back to top button -->
-  <button id="btn-back-to-top" type="button" aria-label="回到顶部" class="hidden fixed bottom-6 right-5 z-30 w-10 h-10 rounded-full bg-white/95 border border-slate-200/90 shadow-lg text-slate-600 hover:text-sky-700 hover:border-sky-300 hover:-translate-y-0.5 hover:shadow-xl items-center justify-center transition-all">
+  <button id="btn-back-to-top" type="button" aria-label="回到顶部" class="hidden fixed bottom-4 right-4 sm:bottom-6 sm:right-5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 border border-slate-200/90 shadow-lg text-slate-600 hover:text-sky-700 hover:border-sky-300 hover:-translate-y-0.5 hover:shadow-xl items-center justify-center transition-all">
     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
   </button>
 
@@ -1856,8 +1856,8 @@
           const quickList = ['AI / Agent', 'MySQL', 'Redis', 'Golang', 'Java 与并发'];
           quickTagsEl.innerHTML = `
             <span class="shrink-0">快捷直达</span>
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              ${quickList.map((t) => `<button type="button" data-jump-topic="${escapeHtml(t)}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200/80 text-slate-600 hover:border-sky-300 hover:text-sky-700 transition-colors whitespace-nowrap">${escapeHtml(t)}</button>`).join('')}
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 flex-1">
+              ${quickList.map((t) => `<button type="button" data-jump-topic="${escapeHtml(t)}" class="px-2 py-0.5 rounded-md bg-white border border-slate-200/80 text-slate-600 hover:border-sky-300 hover:text-sky-700 transition-colors whitespace-nowrap shrink-0">${escapeHtml(t)}</button>`).join('')}
             </div>
           `;
         }
@@ -1866,8 +1866,8 @@
         const topTopics = topicGroups.filter((g) => g.name !== '项目与综合');
 
         document.getElementById('home-three-cards').innerHTML = `
-          <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-4">
+          <div class="card-surface min-w-0 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4 min-w-0">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <button type="button" data-go-tab="logs" class="flex items-center gap-2 text-slate-900 hover:text-sky-700 font-bold text-[15px] tracking-tight transition-colors">
@@ -1878,9 +1878,9 @@
                 </div>
                 <button type="button" data-go-tab="logs" class="text-xs font-medium text-slate-400 hover:text-sky-600 transition-colors shrink-0">全部 →</button>
               </div>
-              <div class="relative pl-4 space-y-3.5 before:content-[''] before:absolute before:left-[4px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200/80">
+              <div class="relative pl-4 space-y-3.5 before:content-[''] before:absolute before:left-[4px] before:top-2 before:bottom-2 before:w-px before:bg-slate-200/80 min-w-0">
                 ${recentLogs.map((log) => `
-                  <button type="button" data-open-log="${escapeHtml(log.id)}" class="relative w-full text-left group block">
+                  <button type="button" data-open-log="${escapeHtml(log.id)}" class="relative w-full text-left group block min-w-0">
                     <span class="w-2 h-2 rounded-full bg-slate-200 group-hover:bg-sky-500 transition-colors absolute -left-[15.5px] top-1.5 ring-4 ring-white"></span>
                     <div class="text-[13px] font-semibold text-slate-800 group-hover:text-sky-700 transition-colors truncate">
                       ${escapeHtml(log.company)} · ${escapeHtml(cleanDisplayRole(log.company, log.role))}
@@ -1892,8 +1892,8 @@
             </div>
           </div>
 
-          <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-4">
+          <div class="card-surface min-w-0 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4 min-w-0">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <button type="button" data-go-tab="topics" class="flex items-center gap-2 text-slate-900 hover:text-sky-700 font-bold text-[15px] tracking-tight transition-colors">
@@ -1911,8 +1911,8 @@
             <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-400">点击任意专题，直达该技术栈高频真题</div>
           </div>
 
-          <div class="card-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-4">
+          <div class="card-surface min-w-0 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4 min-w-0">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <button type="button" data-go-tab="freq" class="flex items-center gap-2 text-slate-900 hover:text-sky-700 font-bold text-[15px] tracking-tight transition-colors">
@@ -2078,9 +2078,9 @@
           }
 
           return `
-            <article data-open-log="${escapeHtml(log.id)}" role="button" tabindex="0" class="group cursor-pointer card-surface rounded-2xl p-5 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-sky-500/25 flex flex-col justify-between gap-3.5">
-              <div class="space-y-2.5">
-                <div class="flex items-center justify-between gap-3">
+            <article data-open-log="${escapeHtml(log.id)}" role="button" tabindex="0" class="group cursor-pointer card-surface min-w-0 overflow-hidden rounded-2xl p-5 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-sky-500/25 flex flex-col justify-between gap-3.5">
+              <div class="space-y-2.5 min-w-0">
+                <div class="flex items-center justify-between gap-3 min-w-0">
                   <div class="flex items-center gap-2 min-w-0">
                     <h3 class="text-[15px] font-bold text-slate-900 group-hover:text-sky-700 transition-colors truncate">${highlightText(log.company, tokens)}</h3>
                     <span class="text-xs text-slate-400 shrink-0">${escapeHtml(log.round)}</span>
@@ -2089,16 +2089,16 @@
                   <span class="font-mono-num text-[11px] text-slate-400 shrink-0">${escapeHtml(log.date)}</span>
                 </div>
                 <div class="text-xs text-slate-500 truncate">${highlightText(cleanDisplayRole(log.company, log.role), tokens)}</div>
-                <div class="space-y-1.5 pt-1">
+                <div class="space-y-1.5 pt-1 min-w-0">
                   ${previewItems.map(({ item, idx }) => `
-                    <div class="text-[13px] text-slate-600 truncate flex items-baseline gap-2">
+                    <div class="text-[13px] text-slate-600 flex items-baseline gap-2 min-w-0">
                       <span class="font-mono-num text-[11px] text-slate-300 shrink-0">${idx + 1}.</span>
-                      <span class="truncate">${highlightText(item.question, tokens)}</span>
+                      <span class="truncate min-w-0 flex-1">${highlightText(item.question, tokens)}</span>
                     </div>
                   `).join('')}
                 </div>
               </div>
-              <div class="pt-3 border-t border-slate-100/90 flex items-center justify-between gap-2 text-xs">
+              <div class="pt-3 border-t border-slate-100/90 flex items-center justify-between gap-2 text-xs min-w-0">
                 <span class="text-[11px] text-slate-400 truncate">${previewTags.length ? previewTags.join(' · ') : '综合面经'}</span>
                 <span class="font-mono-num text-slate-400 group-hover:text-sky-600 font-medium shrink-0 transition-colors">${allItems.length} 题 →</span>
               </div>
