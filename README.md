@@ -153,5 +153,5 @@ interview-notes/
 
 - **技术栈**：HTML5 + Vanilla JavaScript + Tailwind CSS (CDN) + Lucide Icons + Python 3（构建脚本）+ Cloudflare Workers & D1（访问统计）
 - **数据存储**：基础题库内嵌于 `index.html`，增量数据存放于 `data/updates.json` 并由前端启动时自动合并，站长模式下的本地临时修改保存在浏览器 `localStorage` 中
-- **本地运行**：直接双击 `index.html` 可离线浏览基础题库；通过静态服务器（如 `python3 -m http.server`）打开可一并加载 `data/updates.json`
-- **线上托管**：通过 GitHub Actions 自动构建 `data/updates.json` 并部署至 GitHub Pages
+- **本地运行**：直接下载单个 `index.html` 双击即可离线使用全部功能与全部面经（构建脚本会自动将 `notes/` 增量面经一并内嵌进 `index.html`）
+- **线上托管**：通过 GitHub Actions 自动构建内嵌最新面经的 `index.html` 与 `data/updates.json`，并部署至 GitHub Pages
