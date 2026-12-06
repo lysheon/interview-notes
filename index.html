@@ -232,6 +232,10 @@
             <span>收录面经</span>
           </button>
         </div>
+        <button id="btn-download-html" type="button" title="下载单文件离线版 index.html（含全部面经与功能）" aria-label="下载离线版 index.html" class="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium text-slate-600 bg-white hover:bg-slate-50 hover:text-slate-900 border border-slate-200/90 rounded-full transition-colors whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span class="hidden sm:inline">下载</span>
+        </button>
         <a href="https://github.com/lysheon/interview-notes" target="_blank" rel="noopener noreferrer" title="在 GitHub 上查看仓库 (lysheon/interview-notes)" aria-label="GitHub 仓库" class="inline-flex items-center gap-1.5 h-8 px-2.5 sm:px-3 text-xs font-medium text-slate-600 bg-white hover:bg-slate-50 hover:text-slate-900 border border-slate-200/90 rounded-full transition-colors whitespace-nowrap">
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
           <span class="hidden sm:inline">GitHub</span>
@@ -559,6 +563,11 @@
           <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
           <span>lysheon/interview-notes</span>
         </a>
+        <span class="text-slate-300">·</span>
+        <button id="btn-download-html-footer" type="button" class="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 transition-colors">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <span>下载 index.html</span>
+        </button>
       </div>
       <span class="text-center sm:text-right"><kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] font-mono-num text-slate-500">⌘K</kbd> 快速检索 · 点击题目看解析</span>
     </div>
@@ -3875,6 +3884,34 @@
         else reader.readAsText(file);
       });
 
+      async function downloadStandaloneHtml() {
+        try {
+          showToast('正在准备离线版 index.html...');
+          let htmlText = '';
+          if (window.location.protocol !== 'file:') {
+            const resp = await fetch('./index.html', { cache: 'no-cache' });
+            if (resp.ok) htmlText = await resp.text();
+          }
+          if (!htmlText) {
+            htmlText = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          }
+          const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'index.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast('已开始下载 index.html（含全部面经与功能）');
+        } catch (e) {
+          showToast('下载失败，请尝试从 GitHub 仓库下载', 'error');
+        }
+      }
+
+      document.getElementById('btn-download-html').addEventListener('click', downloadStandaloneHtml);
+      document.getElementById('btn-download-html-footer').addEventListener('click', downloadStandaloneHtml);
       document.getElementById('btn-export-freq-md').addEventListener('click', exportFreqMarkdown);
 
       document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteConfirm);
